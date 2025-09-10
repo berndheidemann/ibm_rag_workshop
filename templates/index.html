@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG Chatbot</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    /* Chat-Fenster Scrollbar */
+    #chat-window {
+      height: 70vh;
+      overflow-y: auto;
+    }
+    .chat-message {
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body class="bg-light d-flex flex-column justify-content-center align-items-center vh-100">
+  <div class="container" style="max-width: 600px;">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">RAG Chatbot</h5>
+      </div>
+      <div id="chat-window" class="card-body bg-white d-flex flex-column gap-3">
+        <!-- Chat-Nachrichten kommen hier hin -->
+      </div>
+      <div class="card-footer bg-white">
+        <div class="input-group">
+          <input id="user-input" type="text" class="form-control" placeholder="Ihre Frage..." aria-label="Ihre Frage">
+          <button class="btn btn-primary" type="button" onclick="send()">Senden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (Bundle includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    async function send() {
+      const chatWindow = document.getElementById('chat-window');
+      const input = document.getElementById('user-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      // User-Nachricht anzeigen
+      const userBubble = document.createElement('div');
+      userBubble.className = 'align-self-end badge bg-primary text-wrap chat-message';
+      userBubble.textContent = msg;
+      chatWindow.appendChild(userBubble);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      input.value = '';
+
+      // Fetch an die API
+      const streamUrl = 'https://jhub.szut.dev/user/heidemann/proxy/5003/stream';
+      try {
+        const res = await fetch(`${streamUrl}?query=${encodeURIComponent(msg)}`);
+        const data = await res.json();
+        // Assistent-Antwort anzeigen
+        const botBubble = document.createElement('div');
+        botBubble.className = 'align-self-start badge bg-light text-dark text-start text-wrap chat-message';
+        botBubble.textContent = data.text;
+        chatWindow.appendChild(botBubble);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      } catch (err) {
+        console.error(err);
+        const errorBubble = document.createElement('div');
+        errorBubble.className = 'align-self-start badge bg-danger text-wrap chat-message';
+        errorBubble.textContent = 'Fehler beim Laden der Antwort.';
+        chatWindow.appendChild(errorBubble);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>

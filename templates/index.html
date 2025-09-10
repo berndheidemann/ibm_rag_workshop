@@ -59,7 +59,7 @@
         // Assistent-Antwort anzeigen
         const botBubble = document.createElement('div');
         botBubble.className = 'align-self-start badge bg-light text-dark text-start text-wrap chat-message';
-        botBubble.textContent = data.text;
+        botBubble.innerHTML = data.text;
         chatWindow.appendChild(botBubble);
         chatWindow.scrollTop = chatWindow.scrollHeight;
       } catch (err) {

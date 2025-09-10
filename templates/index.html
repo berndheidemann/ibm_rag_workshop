@@ -51,8 +51,14 @@
       chatWindow.scrollTop = chatWindow.scrollHeight;
       input.value = '';
 
-      // Fetch an die API
+      // **********************************************************************************************
+      // Hier den Usernamen und den Port anpassen!  
+      // **********************************************************************************************
       const streamUrl = 'https://jhub.szut.dev/user/heidemann/proxy/5003/stream';
+      // **********************************************************************************************
+
+        
+      // Fetch an die API
       try {
         const res = await fetch(`${streamUrl}?query=${encodeURIComponent(msg)}`);
         const data = await res.json();
